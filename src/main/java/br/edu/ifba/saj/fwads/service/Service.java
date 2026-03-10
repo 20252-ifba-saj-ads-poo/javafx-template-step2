@@ -2,11 +2,18 @@ package br.edu.ifba.saj.fwads.service;
 
 import br.edu.ifba.saj.fwads.model.AbstractEntity;
 import br.edu.ifba.saj.fwads.repository.Repository;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class Service<T extends AbstractEntity> {
+    private ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
+    private Validator validator = factory.getValidator();
 
     private Repository<T> repository;
 
@@ -26,6 +33,17 @@ public class Service<T extends AbstractEntity> {
     }
 
     public T create(T entity) {
+        Set<ConstraintViolation<T>> violations = validator.validate(entity);
+        if (!violations.isEmpty()) {
+            StringBuilder sb = new StringBuilder();
+            for (ConstraintViolation<T> violation : violations) {
+                sb.append(violation.getPropertyPath())
+                        .append(": ")
+                        .append(violation.getMessage())
+                        .append("\n");
+            }
+            throw new IllegalArgumentException(sb.toString());
+        }
         return repository.create(entity);
     }
 

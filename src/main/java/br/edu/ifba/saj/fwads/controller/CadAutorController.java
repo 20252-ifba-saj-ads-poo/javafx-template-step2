@@ -2,10 +2,12 @@ package br.edu.ifba.saj.fwads.controller;
 
 import br.edu.ifba.saj.fwads.model.Autor;
 import br.edu.ifba.saj.fwads.service.Service;
+import br.edu.ifba.saj.fwads.util.ValidationUtil;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Alert.AlertType;
+import java.util.List;
 
 public class CadAutorController {
     @FXML
@@ -33,6 +35,14 @@ public class CadAutorController {
         Autor novoAutor = new Autor(txNome.getText(),
                     txEmail.getText(), 
                     txCPF.getText());
+        
+        // Validar entidade
+        List<String> erros = ValidationUtil.validate(novoAutor);
+        if (!erros.isEmpty()) {
+            new Alert(AlertType.ERROR, String.join("\n", erros)).showAndWait();
+            return;
+        }
+        
         serviceAutor.create(novoAutor);
         new Alert(AlertType.INFORMATION, 
         "Autor:"+novoAutor.getNome()+" cadastrado com sucesso").showAndWait();

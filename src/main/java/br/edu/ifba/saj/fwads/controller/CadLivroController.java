@@ -3,6 +3,7 @@ package br.edu.ifba.saj.fwads.controller;
 import br.edu.ifba.saj.fwads.model.Autor;
 import br.edu.ifba.saj.fwads.model.Livro;
 import br.edu.ifba.saj.fwads.service.Service;
+import br.edu.ifba.saj.fwads.util.ValidationUtil;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -11,6 +12,7 @@ import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Alert.AlertType;
 import javafx.util.StringConverter;
+import java.util.List;
 
 public class CadLivroController {
     @FXML
@@ -37,6 +39,14 @@ public class CadLivroController {
         txSubTitulo.getText(), 
         txISBN.getText(),
         slAutor.getSelectionModel().getSelectedItem());
+        
+        // Validar entidade
+        List<String> erros = ValidationUtil.validate(novoLivro);
+        if (!erros.isEmpty()) {
+            new Alert(AlertType.ERROR, String.join("\n", erros)).showAndWait();
+            return;
+        }
+        
         serviceLivro.create(novoLivro);
         new Alert(AlertType.INFORMATION, 
         "Livro:"+novoLivro.getTitulo()+" cadastrado com sucesso!").showAndWait();
